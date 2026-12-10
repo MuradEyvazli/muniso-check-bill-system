@@ -77,6 +77,12 @@ export default function Topbar({ user, title }) {
         {shift && (
           <Badge tone="success">Vardiya Açık</Badge>
         )}
+        <button
+          onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }))}
+          className="hidden md:flex items-center gap-2 rounded-xl border-2 border-edge/30 px-3 py-2 text-xs font-bold text-white/50 hover:border-edge hover:text-white transition-colors"
+        >
+          Ara <kbd className="rounded border border-edge/40 px-1 text-[10px]">⌘K</kbd>
+        </button>
         <div className="text-right hidden sm:block">
           <div className="text-gold text-[10px] font-extrabold uppercase tracking-[0.14em] leading-none">
             {greeting}{firstName ? `, ${firstName}` : ""}

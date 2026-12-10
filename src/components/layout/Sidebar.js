@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import {
   UtensilsCrossed,
   Wallet,
-  Users,
   BookOpen,
   BarChart3,
   Settings,
@@ -26,13 +25,6 @@ export const NAV_ITEMS = [
     label: "Kasa",
     roles: ["admin", "kasiyer"],
     icon: Wallet,
-    group: "genel",
-  },
-  {
-    href: "/musteriler",
-    label: "Müşteriler",
-    roles: ["admin", "kasiyer", "garson"],
-    icon: Users,
     group: "genel",
   },
   {

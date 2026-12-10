@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UtensilsCrossed, Wallet, Users, BarChart3, Menu, X } from "lucide-react";
+import { UtensilsCrossed, Wallet, BarChart3, Menu, X } from "lucide-react";
 import Sidebar, { NAV_ITEMS, initials } from "./Sidebar";
 import Topbar from "./Topbar";
+import CommandPalette from "./CommandPalette";
 import { ROLE_LABELS } from "@/lib/constants";
 
 const TITLES = [
   { prefix: "/masalar", title: "Masalar" },
   { prefix: "/kasa", title: "Kasa" },
   { prefix: "/menu-yonetimi", title: "Menü Yönetimi" },
-  { prefix: "/musteriler", title: "Müşteriler" },
   { prefix: "/raporlar", title: "Raporlar" },
   { prefix: "/ayarlar", title: "Ayarlar" },
 ];
@@ -75,6 +75,7 @@ export default function PosShell({ user, children }) {
         <main className="flex-1 min-w-0 p-4 sm:p-6 pb-20 sm:pb-6 page-stagger">{children}</main>
         <MobileNav user={user} pathname={pathname} onMoreClick={() => setMenuOpen(true)} />
       </div>
+      <CommandPalette user={user} />
       <MobileMenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} user={user} pathname={pathname} />
     </div>
   );
@@ -84,7 +85,6 @@ function MobileNav({ user, pathname, onMoreClick }) {
   const items = [
     { href: "/masalar", label: "Masalar", icon: UtensilsCrossed, roles: ["admin", "kasiyer", "garson", "mutfak"] },
     { href: "/kasa", label: "Kasa", icon: Wallet, roles: ["admin", "kasiyer"] },
-    { href: "/musteriler", label: "Müşteri", icon: Users, roles: ["admin", "kasiyer", "garson"] },
     { href: "/raporlar", label: "Raporlar", icon: BarChart3, roles: ["admin"] },
   ].filter((item) => item.roles.includes(user?.role));
   return (
