@@ -138,7 +138,7 @@ export default function AddItemModal({
                   onClick={() => toggleOption(group, option)}
                   className={`tap-target rounded-xl2 px-4 text-sm border font-medium ${
                     isSelected(group, option)
-                      ? "bg-gold text-ink border-gold"
+                      ? "bg-gold-light text-deep border-gold"
                       : "bg-ink-soft border-ink-border text-white/70"
                   }`}
                 >

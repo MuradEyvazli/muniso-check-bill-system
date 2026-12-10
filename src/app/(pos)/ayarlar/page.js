@@ -38,7 +38,7 @@ export default function AyarlarPage() {
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`tap-target relative rounded-xl2 px-5 text-sm font-semibold border transition-colors ${
-                active ? "border-burgundy text-white" : "border-ink-border text-white/60 bg-ink-card"
+                active ? "border-burgundy text-paper" : "border-ink-border text-white/60 bg-ink-card"
               }`}
             >
               {active && (

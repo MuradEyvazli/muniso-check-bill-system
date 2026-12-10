@@ -11,7 +11,7 @@ export default function PageHeader({ eyebrow, title, subtitle }) {
           {eyebrow}
         </p>
       )}
-      <h1 className="font-display italic text-white text-3xl sm:text-4xl font-medium tracking-tight leading-none">
+      <h1 className="font-display text-white text-3xl sm:text-4xl font-medium tracking-tight leading-none">
         {title}
       </h1>
       {subtitle && <p className="text-white/35 text-sm mt-3 tracking-wide">{subtitle}</p>}

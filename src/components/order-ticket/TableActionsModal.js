@@ -46,7 +46,7 @@ export default function TableActionsModal({ open, onClose, tables, currentTableI
               setTarget(null);
             }}
             className={`tap-target rounded-xl2 text-sm font-semibold ${
-              mode === "merge" ? "bg-burgundy text-white" : "text-white/50"
+              mode === "merge" ? "bg-burgundy text-paper" : "text-white/50"
             }`}
           >
             Masa Birleştir
@@ -57,7 +57,7 @@ export default function TableActionsModal({ open, onClose, tables, currentTableI
               setTarget(null);
             }}
             className={`tap-target rounded-xl2 text-sm font-semibold ${
-              mode === "move" ? "bg-burgundy text-white" : "text-white/50"
+              mode === "move" ? "bg-burgundy text-paper" : "text-white/50"
             }`}
           >
             Adisyon Taşı
@@ -73,7 +73,7 @@ export default function TableActionsModal({ open, onClose, tables, currentTableI
               onClick={() => setTarget(t._id)}
               className={`tap-target rounded-xl2 border px-2 py-3 text-sm font-semibold ${
                 target === t._id
-                  ? "bg-gold text-ink border-gold"
+                  ? "bg-gold-light text-deep border-gold"
                   : "bg-ink-soft border-ink-border text-white/70"
               }`}
             >

@@ -73,38 +73,25 @@ export default function MasalarPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Marka / özet banner — sade, tipografi öncelikli */}
-      <div className="relative overflow-hidden rounded-xl2 border border-ink-border bg-ink-card p-6 sm:p-10">
-        <div
-          className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold/5 blur-3xl"
-          aria-hidden
-        />
+      {/* Poster tarzı özet bloğu */}
+      <div className="relative overflow-hidden rounded-[28px] border-2 border-edge bg-gold-light text-deep p-6 sm:p-9 shadow-pop">
+        <div className="pointer-events-none absolute -right-10 -top-10 w-56 h-56 rounded-full bg-burgundy" aria-hidden />
+        <div className="pointer-events-none absolute right-24 -bottom-16 w-40 h-40 rounded-full border-[14px] border-deep/90" aria-hidden />
         <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-gold/70 text-[10px] font-semibold tracking-[0.35em] uppercase mb-3">
-              Yegane Pilavcısı
-            </p>
-            <h2 className="font-display italic text-white text-4xl sm:text-6xl font-medium tracking-tight leading-none">
-              {currentHall?.name || "Salon"}
-            </h2>
-            <p className="text-white/35 text-sm mt-4 tracking-wide">
+            <p className="text-[11px] font-extrabold tracking-[0.3em] uppercase mb-3">Yegane Pilavcısı</p>
+            <h2 className="font-display text-5xl sm:text-7xl leading-[0.9]">{currentHall?.name || "Salon"}</h2>
+            <p className="text-sm font-semibold mt-4 opacity-70">
               {tables.length} masadan {doluCount} tanesi dolu
-              {odemeBekleyenCount > 0 && ` · ${odemeBekleyenCount} masa ödeme bekliyor`}
+              {odemeBekleyenCount > 0 && ` · ${odemeBekleyenCount} ödeme bekliyor`}
             </p>
           </div>
-          <div className="flex divide-x divide-white/10 border-t border-white/10 pt-6 sm:border-t-0 sm:pt-0 sm:pl-8 sm:border-l">
-            <StatColumn label="Dolu Masa" value={`${doluCount}/${tables.length}`} />
-            <StatColumn
-              label="Açık Tutar"
-              value={<AnimatedNumber value={acikTutar} format={formatCurrency} />}
-              highlight
-            />
+          <div className="flex gap-3 sm:pr-24">
+            <StatColumn label="Dolu" value={`${doluCount}/${tables.length}`} />
+            <StatColumn label="Açık Tutar" value={<AnimatedNumber value={acikTutar} format={formatCurrency} />} />
             <StatColumn
               label="Bugünkü Ciro"
-              value={
-                todayRevenue === null ? "…" : <AnimatedNumber value={todayRevenue} format={formatCurrency} />
-              }
-              highlight
+              value={todayRevenue === null ? "…" : <AnimatedNumber value={todayRevenue} format={formatCurrency} />}
             />
           </div>
         </div>
@@ -126,7 +113,7 @@ export default function MasalarPage() {
                 {active && (
                   <motion.div
                     layoutId="masalar-hall-tab"
-                    className="absolute left-0 right-0 -bottom-[1px] h-0.5 bg-gold"
+                    className="absolute left-0 right-0 -bottom-[1px] h-0.5 bg-burgundy"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -145,8 +132,8 @@ export default function MasalarPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
-        {visibleTables.map((table) => (
-          <div key={table._id} className={creating === table._id ? "opacity-50 pointer-events-none" : ""}>
+        {visibleTables.map((table, idx) => (
+          <div key={table._id} style={{ "--i": idx }} className={`pop-in ${creating === table._id ? "opacity-50 pointer-events-none" : ""}`}>
             <TableCard table={table} onClick={() => handleTableClick(table)} />
           </div>
         ))}
@@ -169,13 +156,11 @@ export default function MasalarPage() {
   );
 }
 
-function StatColumn({ label, value, highlight }) {
+function StatColumn({ label, value }) {
   return (
-    <div className="px-5 first:pl-0 flex flex-col gap-1.5 min-w-[84px]">
-      <div className={`font-display text-2xl sm:text-3xl leading-none ${highlight ? "text-gold" : "text-white"}`}>
-        {value}
-      </div>
-      <div className="text-white/30 text-[10px] uppercase tracking-[0.2em]">{label}</div>
+    <div className="rounded-2xl border-2 border-edge bg-paper px-4 py-3 min-w-[92px] shadow-[0_3px_0_0_rgb(23_19_15)]">
+      <div className="font-display text-2xl sm:text-3xl leading-none">{value}</div>
+      <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-55 mt-1.5">{label}</div>
     </div>
   );
 }

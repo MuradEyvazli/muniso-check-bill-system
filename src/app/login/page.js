@@ -85,7 +85,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-ink lg:grid lg:grid-cols-5 relative">
+    <div className="theme-dark min-h-screen bg-ink lg:grid lg:grid-cols-5 relative">
       <div className="login-grain" />
 
       {/* Sol taraf — sinematik marka paneli (sadece geniş ekranlarda) */}
@@ -113,7 +113,7 @@ export default function LoginPage() {
 
           <motion.h2
             variants={fadeUp}
-            className="font-display italic text-white text-5xl xl:text-6xl leading-[1.08] mb-7 font-medium"
+            className="font-display text-white text-5xl xl:text-6xl leading-[1.08] mb-7 font-medium"
           >
             Her tabak,
             <br />
@@ -155,7 +155,7 @@ export default function LoginPage() {
               alt="Yegane Pilav"
               className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shadow-[0_0_0_1px_rgba(201,162,39,0.35),0_12px_40px_rgba(0,0,0,0.55)] mb-4 object-cover"
             />
-            <h1 className="font-display italic text-white text-2xl sm:text-3xl font-medium tracking-tight">
+            <h1 className="font-display text-white text-2xl sm:text-3xl font-medium tracking-tight">
               Yegane Pilav
             </h1>
             <p className="text-gold/50 text-[11px] uppercase tracking-[0.22em] mt-2">

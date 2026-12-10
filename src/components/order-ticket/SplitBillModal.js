@@ -164,7 +164,7 @@ export default function SplitBillModal({
             <button
               onClick={() => setMode("amount")}
               className={`tap-target rounded-xl2 text-sm font-semibold ${
-                mode === "amount" ? "bg-burgundy text-white" : "text-white/50"
+                mode === "amount" ? "bg-burgundy text-paper" : "text-white/50"
               }`}
             >
               Tutara Göre Böl
@@ -172,7 +172,7 @@ export default function SplitBillModal({
             <button
               onClick={() => setMode("item")}
               className={`tap-target rounded-xl2 text-sm font-semibold ${
-                mode === "item" ? "bg-burgundy text-white" : "text-white/50"
+                mode === "item" ? "bg-burgundy text-paper" : "text-white/50"
               }`}
             >
               Ürüne Göre Böl
@@ -192,7 +192,7 @@ export default function SplitBillModal({
                     <button
                       onClick={() => setAmountSubMode("esit")}
                       className={`tap-target rounded-xl2 text-xs font-semibold ${
-                        amountSubMode === "esit" ? "bg-gold text-ink" : "text-white/50"
+                        amountSubMode === "esit" ? "bg-gold-light text-deep" : "text-white/50"
                       }`}
                     >
                       Eşit Böl
@@ -200,7 +200,7 @@ export default function SplitBillModal({
                     <button
                       onClick={() => setAmountSubMode("ozel")}
                       className={`tap-target rounded-xl2 text-xs font-semibold ${
-                        amountSubMode === "ozel" ? "bg-gold text-ink" : "text-white/50"
+                        amountSubMode === "ozel" ? "bg-gold-light text-deep" : "text-white/50"
                       }`}
                     >
                       Özel Tutarlarla Böl
@@ -319,7 +319,7 @@ export default function SplitBillModal({
                                 onClick={() => setRowMethod(key)}
                                 className={`tap-target rounded-xl2 px-2 text-xs font-semibold border ${
                                   rowMethod === key
-                                    ? "bg-burgundy border-burgundy text-white"
+                                    ? "bg-burgundy border-burgundy text-paper"
                                     : "bg-ink border-ink-border text-white/60"
                                 }`}
                               >

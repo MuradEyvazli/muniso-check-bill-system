@@ -55,7 +55,7 @@ export default function MenuYonetimiPage() {
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`tap-target relative rounded-xl2 px-5 text-sm font-semibold border transition-colors ${
-                active ? "border-burgundy text-white" : "border-ink-border text-white/60 bg-ink-card"
+                active ? "border-burgundy text-paper" : "border-ink-border text-white/60 bg-ink-card"
               }`}
             >
               {active && (
@@ -273,7 +273,7 @@ function OptionGroupsTab({ optionGroups, reload }) {
           <button
             onClick={() => setSelectionType("single")}
             className={`tap-target rounded-xl2 text-sm border ${
-              selectionType === "single" ? "bg-gold text-ink border-gold" : "bg-ink-soft border-ink-border text-white/60"
+              selectionType === "single" ? "bg-gold-light text-deep border-gold" : "bg-ink-soft border-ink-border text-white/60"
             }`}
           >
             Tekli Seçim
@@ -281,7 +281,7 @@ function OptionGroupsTab({ optionGroups, reload }) {
           <button
             onClick={() => setSelectionType("multiple")}
             className={`tap-target rounded-xl2 text-sm border ${
-              selectionType === "multiple" ? "bg-gold text-ink border-gold" : "bg-ink-soft border-ink-border text-white/60"
+              selectionType === "multiple" ? "bg-gold-light text-deep border-gold" : "bg-ink-soft border-ink-border text-white/60"
             }`}
           >
             Çoklu Seçim
@@ -628,7 +628,7 @@ function ProductEditModal({ product, categories, optionGroups, onClose, onSaved 
               onClick={() => toggleGroup(g._id)}
               className={`tap-target rounded-xl2 px-3 text-sm border ${
                 selectedGroups.includes(g._id)
-                  ? "bg-gold text-ink border-gold"
+                  ? "bg-gold-light text-deep border-gold"
                   : "bg-ink-soft border-ink-border text-white/60"
               }`}
             >

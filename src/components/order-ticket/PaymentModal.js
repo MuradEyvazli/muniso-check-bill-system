@@ -239,7 +239,7 @@ export default function PaymentModal({ open, onClose, ticket, onPay, onFullyPaid
                         setDiscountError("");
                       }}
                       className={`tap-target rounded-xl2 text-xs font-semibold ${
-                        discountTab === tab.key ? "bg-gold text-ink" : "text-white/50"
+                        discountTab === tab.key ? "bg-gold-light text-deep" : "text-white/50"
                       }`}
                     >
                       {tab.label}
@@ -303,7 +303,7 @@ export default function PaymentModal({ open, onClose, ticket, onPay, onFullyPaid
                 onClick={() => setMethod(key)}
                 className={`tap-target rounded-xl2 px-3 text-sm font-semibold border ${
                   method === key
-                    ? "bg-burgundy border-burgundy text-white"
+                    ? "bg-burgundy border-burgundy text-paper"
                     : "bg-ink-soft border-ink-border text-white/60"
                 }`}
               >

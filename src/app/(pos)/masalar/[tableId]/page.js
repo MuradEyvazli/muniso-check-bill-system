@@ -245,7 +245,7 @@ export default function TableOrderPage() {
     <div className="flex flex-col lg:flex-row gap-4 lg:h-[calc(100vh-140px)]">
       {ticket ? (
         <>
-          <div className="h-[58vh] lg:h-auto lg:flex-1 min-h-0 card p-4">
+          <div className="h-[58vh] lg:h-auto lg:flex-1 min-h-0 min-w-0 card p-4">
             <ProductGrid
               categories={menu.categories}
               products={menu.products}
@@ -254,7 +254,7 @@ export default function TableOrderPage() {
             />
           </div>
 
-          <div className="w-full lg:w-96 shrink-0 card p-4 flex flex-col lg:min-h-0">
+          <div className="w-full lg:w-[26rem] shrink-0 card p-4 flex flex-col lg:min-h-0">
             <TicketPanel ticket={ticket} onItemClick={setEditingItem} />
 
             <div className="grid grid-cols-2 gap-2 mt-3">
