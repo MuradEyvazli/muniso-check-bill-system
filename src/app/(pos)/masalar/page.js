@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
@@ -10,6 +10,7 @@ import TableCard from "@/components/floor-plan/TableCard";
 import AddTableModal from "@/components/floor-plan/AddTableModal";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import { formatCurrency } from "@/lib/format";
+import { enqueue, isNetworkError, timedFetch, uid, useOutbox, warmPage } from "@/lib/offlineQueue";
 
 async function fetchJson(url, opts) {
   const res = await fetch(url, opts);
@@ -30,7 +31,28 @@ export default function MasalarPage() {
   const { data: todayData } = usePolling(() => fetchJson("/api/reports/today"), 20000, []);
 
   const halls = hallsData?.halls || [];
-  const tables = tablesData?.tables || [];
+  const { queue } = useOutbox();
+  // Çevrimdışı açılmış masalar sunucuda henüz yok — ekranda "dolu" göster.
+  const tables = useMemo(() => {
+    const base = tablesData?.tables || [];
+    const pendingIds = new Set(queue.filter((o) => o.type === "createTicket" || o.type === "addItem").map((o) => o.tableId));
+    if (!pendingIds.size) return base;
+    return base.map((t) => (pendingIds.has(t._id) && t.status === "bos" ? { ...t, status: "dolu" } : t));
+  }, [tablesData, queue]);
+
+  // Her masa sayfasını bir kez önceden önbelleğe al — internet kesilince açılabilsin.
+  useEffect(() => {
+    if (!tablesData?.tables?.length) return;
+    if (sessionStorage.getItem("muniso_warmed")) return;
+    sessionStorage.setItem("muniso_warmed", "1");
+    const ids = tablesData.tables.map((t) => t._id);
+    (async () => {
+      for (const id of ids) {
+        await warmPage(`/masalar/${id}`);
+        fetch(`/api/tables/${id}`).catch(() => {});
+      }
+    })();
+  }, [tablesData]);
   const todayRevenue = todayData?.totalRevenue ?? null;
 
   const currentHallId = activeHall || halls[0]?._id;
@@ -52,21 +74,31 @@ export default function MasalarPage() {
     if (table.status === "bos") {
       setCreating(table._id);
       try {
-        await fetchJson("/api/tickets", {
+        const res = await timedFetch("/api/tickets", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ orderType: "masa", tableId: table._id }),
-        });
+        }, 6000);
+        if ([502, 503, 504].includes(res.status)) throw Object.assign(new Error("offline"), { isNetwork: true });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
         router.push(`/masalar/${table._id}`);
       } catch (err) {
-        alert(err.message);
+        if (isNetworkError(err)) {
+          // İnternet yok: masayı çevrimdışı aç, bağlantı gelince otomatik gönderilir.
+          const pending = queue.find((o) => o.type === "createTicket" && o.tableId === table._id);
+          if (!pending) enqueue({ type: "createTicket", tableId: table._id, tmpId: `tmp:${uid()}`, label: `${table.name} masası açma` });
+          router.push(`/masalar/${table._id}`);
+        } else {
+          alert(err.message);
+        }
       } finally {
         setCreating(null);
       }
     } else {
       router.push(`/masalar/${table._id}`);
     }
-  }, [router]);
+  }, [router, queue]);
 
   const isAdmin = user?.role === "admin";
   const currentHall = halls.find((h) => h._id === currentHallId);

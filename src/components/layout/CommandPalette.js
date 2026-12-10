@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { clearOfflineCaches } from "@/lib/offlineQueue";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { CornerDownLeft, LogOut, Search } from "lucide-react";
@@ -31,6 +32,7 @@ export default function CommandPalette({ user }) {
         icon: LogOut,
         run: async () => {
           await fetch("/api/auth/logout", { method: "POST" });
+          clearOfflineCaches();
           router.push("/login");
           router.refresh();
         },

@@ -16,10 +16,19 @@ import HistoryModal from "@/components/order-ticket/HistoryModal";
 import Button from "@/components/ui/Button";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { formatCurrency } from "@/lib/format";
+import { enqueue, isNetworkError, isTempId, timedFetch, uid, useOutbox } from "@/lib/offlineQueue";
+
+const OFFLINE_MSG = "İnternet bağlantısı yok — bu işlem çevrimdışı yapılamaz.";
 
 async function fetchJson(url, opts) {
-  const res = await fetch(url, opts);
-  const data = await res.json();
+  let res;
+  try {
+    res = await timedFetch(url, opts, 10000);
+  } catch (err) {
+    if (isNetworkError(err)) throw new Error(OFFLINE_MSG);
+    throw err;
+  }
+  const data = await res.json().catch(() => ({ ok: false, error: OFFLINE_MSG }));
   if (!data.ok) throw new Error(data.error);
   return data.data;
 }
@@ -29,11 +38,14 @@ export default function TableOrderPage() {
   const router = useRouter();
   const { user } = useCurrentUser();
 
-  const { data, error, refresh } = usePolling(
+  const { data: serverData, error, refresh } = usePolling(
     () => fetchJson(`/api/tables/${tableId}`),
     3000,
     [tableId]
   );
+
+  const { queue } = useOutbox();
+  const [notice, setNotice] = useState("");
 
   const [menu, setMenu] = useState({ categories: [], products: [], optionGroups: [] });
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -54,7 +66,7 @@ export default function TableOrderPage() {
       ]);
       setMenu({ categories, products, optionGroups });
     }
-    loadMenu();
+    loadMenu().catch(() => {});
   }, []);
 
   const loadTables = useCallback(async () => {
@@ -67,6 +79,69 @@ export default function TableOrderPage() {
     for (const g of menu.optionGroups) map[g._id] = g;
     return map;
   }, [menu.optionGroups]);
+
+  // Sunucudan gelen veri + henüz gönderilmemiş (çevrimdışı) işlemler.
+  const pendingCreate = useMemo(
+    () => queue.find((o) => o.type === "createTicket" && o.tableId === tableId),
+    [queue, tableId]
+  );
+  const pendingAdds = useMemo(
+    () => queue.filter((o) => o.type === "addItem" && o.tableId === tableId),
+    [queue, tableId]
+  );
+  const hasPending = !!pendingCreate || pendingAdds.length > 0;
+
+  const data = useMemo(() => {
+    if (!serverData) return serverData;
+    let base = serverData.ticket;
+    if (!base && pendingCreate) {
+      base = {
+        _id: pendingCreate.tmpId,
+        ticketNo: "—",
+        items: [],
+        orderType: "masa",
+        status: "acik",
+        subtotal: 0,
+        discountTotal: 0,
+        grandTotal: 0,
+        paidTotal: 0,
+        history: [],
+      };
+    }
+    if (!base || pendingAdds.length === 0) return base === serverData.ticket ? serverData : { ...serverData, ticket: base };
+    const productsById = new Map(menu.products.map((p) => [p._id, p]));
+    let extra = 0;
+    const pendingItems = pendingAdds.map((op) => {
+      const prod = productsById.get(op.payload.productId);
+      const unit = prod?.prices?.salon ?? 0;
+      const opts = (op.payload.selectedOptions || []).reduce((sum, o) => sum + (o.priceDelta || 0), 0);
+      extra += (unit + opts) * (op.payload.quantity || 1);
+      return {
+        _id: `pending-${op.id}`,
+        _pending: true,
+        nameSnapshot: prod?.name || op.label || "Ürün",
+        unitPriceSnapshot: unit,
+        quantity: op.payload.quantity || 1,
+        selectedOptions: op.payload.selectedOptions || [],
+        note: op.payload.note || "",
+        isVoided: false,
+      };
+    });
+    return {
+      ...serverData,
+      ticket: {
+        ...base,
+        items: [...base.items, ...pendingItems],
+        subtotal: (base.subtotal || 0) + extra,
+        grandTotal: (base.grandTotal || 0) + extra,
+      },
+    };
+  }, [serverData, pendingCreate, pendingAdds, menu.products]);
+
+  useEffect(() => {
+    window.addEventListener("outbox:flushed", refresh);
+    return () => window.removeEventListener("outbox:flushed", refresh);
+  }, [refresh]);
 
   const table = data?.table;
   const ticket = data?.ticket;
@@ -86,11 +161,42 @@ export default function TableOrderPage() {
   }, [data, router, showPayment]);
 
   async function handleAddItem(payload) {
-    await fetchJson(`/api/tickets/${ticket._id}/items`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    const opId = uid();
+    const queueIt = () => {
+      enqueue({
+        id: opId,
+        type: "addItem",
+        tableId,
+        ticketRef: pendingCreate ? pendingCreate.tmpId : ticket._id,
+        payload,
+        label: selectedProduct?.name,
+      });
+      setNotice("Çevrimdışı kaydedildi — internet gelince gönderilecek.");
+      setTimeout(() => setNotice(""), 4000);
+    };
+    // Adisyon henüz sunucuda yoksa ya da sıra bekleyen işlemler varsa sıra bozulmasın.
+    if (isTempId(ticket._id) || hasPending) {
+      queueIt();
+      setSelectedProduct(null);
+      return;
+    }
+    try {
+      const res = await timedFetch(
+        `/api/tickets/${ticket._id}/items`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, clientOpId: opId }),
+        },
+        6000
+      );
+      if ([502, 503, 504].includes(res.status)) throw Object.assign(new Error("offline"), { isNetwork: true });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error);
+    } catch (err) {
+      if (!isNetworkError(err)) throw err;
+      queueIt();
+    }
     setSelectedProduct(null);
     refresh();
   }
@@ -127,6 +233,10 @@ export default function TableOrderPage() {
   }
 
   function openMainPayment() {
+    if (hasPending || isTempId(ticket._id)) {
+      alert("Bekleyen çevrimdışı işlemler var. Ödeme için internetin gelip senkronizasyonun bitmesini bekleyin.");
+      return;
+    }
     setPaymentTicket(ticket);
     setShowPayment(true);
   }
@@ -199,7 +309,7 @@ export default function TableOrderPage() {
     return result;
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <div className="text-center py-20 flex flex-col items-center gap-4">
         <p className="text-red-300 text-sm">Masa/adisyon yüklenemedi.</p>
@@ -275,7 +385,7 @@ export default function TableOrderPage() {
                 Geçmiş
               </Button>
               <a
-                href={`/api/tickets/${ticket._id}/receipt`}
+                href={isTempId(ticket._id) ? undefined : `/api/tickets/${ticket._id}/receipt`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost text-sm"
@@ -343,6 +453,12 @@ export default function TableOrderPage() {
       ) : (
         <div className="flex-1 flex items-center justify-center text-white/40 text-sm">
           Ödeme tamamlandı — fişi indirebilirsiniz.
+        </div>
+      )}
+
+      {notice && (
+        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full border-2 border-edge bg-gold-light text-deep px-4 py-2 text-sm font-bold shadow-pop">
+          {notice}
         </div>
       )}
 

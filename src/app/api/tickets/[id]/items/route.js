@@ -34,6 +34,11 @@ export const POST = withApi("tickets:edit-items", async (req, { params }, sessio
     throw err;
   }
 
+  // Aynı çevrimdışı işlem iki kez gelirse (yanıt kaybolup yeniden denendiyse) tekrar ekleme.
+  if (body.clientOpId && ticket.items.some((i) => i.clientOpId === body.clientOpId)) {
+    return jsonOk({ ticket, duplicate: true }, { status: 200 });
+  }
+
   const product = await Product.findById(body.productId).lean();
   if (!product) {
     const err = new Error("Ürün bulunamadı");
@@ -60,6 +65,7 @@ export const POST = withApi("tickets:edit-items", async (req, { params }, sessio
     quantity,
     selectedOptions: body.selectedOptions || [],
     note: body.note || "",
+    clientOpId: body.clientOpId || "",
     prepStation: product.prepStation,
     addedBy: session.sub,
   });

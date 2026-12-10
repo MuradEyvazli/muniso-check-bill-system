@@ -28,6 +28,8 @@ const TicketItemSchema = new mongoose.Schema(
     quantity: { type: Number, required: true, default: 1, min: 1 },
     selectedOptions: { type: [SelectedOptionSchema], default: [] },
     note: { type: String, default: "" },
+    // Çevrimdışı kuyruktan gelen eklemelerin tekrar gönderilse bile bir kez işlenmesi için.
+    clientOpId: { type: String, default: "" },
     discount: {
       type: {
         type: String,

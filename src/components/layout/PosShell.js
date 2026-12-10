@@ -7,6 +7,7 @@ import { UtensilsCrossed, Wallet, BarChart3, Menu, X } from "lucide-react";
 import Sidebar, { NAV_ITEMS, initials } from "./Sidebar";
 import Topbar from "./Topbar";
 import CommandPalette from "./CommandPalette";
+import OfflineManager from "./OfflineManager";
 import { ROLE_LABELS } from "@/lib/constants";
 
 const TITLES = [
@@ -76,6 +77,7 @@ export default function PosShell({ user, children }) {
         <MobileNav user={user} pathname={pathname} onMoreClick={() => setMenuOpen(true)} />
       </div>
       <CommandPalette user={user} />
+      <OfflineManager />
       <MobileMenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} user={user} pathname={pathname} />
     </div>
   );

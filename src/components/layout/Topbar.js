@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { clearOfflineCaches } from "@/lib/offlineQueue";
 import { useEffect, useState } from "react";
 import Badge from "@/components/ui/Badge";
 import { ROLE_LABELS } from "@/lib/constants";
@@ -36,6 +37,7 @@ export default function Topbar({ user, title }) {
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    clearOfflineCaches();
     router.push("/login");
     router.refresh();
   }
