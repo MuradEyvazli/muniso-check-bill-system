@@ -93,7 +93,7 @@ function MobileNav({ user, pathname, onMoreClick }) {
         const active = pathname.startsWith(item.href);
         const Icon = item.icon;
         return (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             className={`tap-target flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
@@ -102,7 +102,7 @@ function MobileNav({ user, pathname, onMoreClick }) {
           >
             <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
             {item.label}
-          </a>
+          </Link>
         );
       })}
       <button
@@ -130,7 +130,7 @@ function MobileMenuSheet({ open, onClose, user, pathname }) {
         open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/65" onClick={onClose} />
       <div
         className={`theme-dark absolute bottom-0 left-0 right-0 bg-ink-soft border-t-2 border-edge rounded-t-3xl max-h-[80vh] overflow-y-auto transition-transform duration-300 ${
           open ? "translate-y-0" : "translate-y-full"

@@ -10,8 +10,10 @@ import Button from "@/components/ui/Button";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 import PageHeader from "@/components/ui/PageHeader";
-import RevenueTrendChart from "@/components/charts/RevenueTrendChart";
-import PaymentMethodDonut from "@/components/charts/PaymentMethodDonut";
+import dynamic from "next/dynamic";
+
+const RevenueTrendChart = dynamic(() => import("@/components/charts/RevenueTrendChart"), { ssr: false, loading: () => <SkeletonBlock className="h-56" /> });
+const PaymentMethodDonut = dynamic(() => import("@/components/charts/PaymentMethodDonut"), { ssr: false, loading: () => <SkeletonBlock className="h-56" /> });
 import { formatCurrency } from "@/lib/format";
 
 async function fetchJson(url, opts) {
@@ -384,7 +386,7 @@ function SmartSummary({ insights, today }) {
   const vs = insights.avgDay > 0 ? percentDelta(insights.today, insights.avgDay) : null;
   return (
     <div className="theme-dark relative overflow-hidden rounded-[28px] border-2 border-edge bg-ink-soft text-white p-6 sm:p-8 shadow-pop">
-      <div className="pointer-events-none absolute -left-16 -bottom-24 w-72 h-72 rounded-full bg-burgundy/50 blur-3xl" />
+      <div className="pointer-events-none absolute -left-16 -bottom-24 w-72 h-72 rounded-full bg-burgundy/50" />
       <div className="relative grid md:grid-cols-5 gap-6 items-center">
         <div className="md:col-span-2">
           <div className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-gold-light mb-2 flex items-center gap-2">
@@ -476,15 +478,7 @@ function HeatMap({ insights }) {
                 {row.map((v, h) => {
                   const a = v / max;
                   return (
-                    <motion.div
-                      key={h}
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: (d * 24 + h) * 0.003 }}
-                      onMouseEnter={() => setHover({ d, h })}
-                      className="aspect-square rounded-[5px] border border-edge/15 cursor-crosshair"
-                      style={{ background: v > 0 ? `rgb(214 58 31 / ${0.12 + a * 0.88})` : "rgb(var(--c-ink-soft))" }}
-                    />
+                    <div key={h} onMouseEnter={() => setHover({ d, h })} className="pop-in aspect-square rounded-[5px] border border-edge/15 cursor-crosshair" style={{ "--i": (d * 24 + h) % 30, background: v > 0 ? `rgb(214 58 31 / ${0.12 + a * 0.88})` : "rgb(var(--c-ink-soft))" }} />
                   );
                 })}
               </Fragment>

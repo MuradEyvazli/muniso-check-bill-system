@@ -54,7 +54,7 @@ export default function Topbar({ user, title }) {
   const firstName = (user?.name || "").trim().split(/\s+/)[0];
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-5 py-3 bg-ink/90 backdrop-blur-sm border-b-2 border-edge relative">
+    <header className="sticky top-0 z-30 flex items-center justify-between gap-4 px-5 py-3 bg-ink border-b-2 border-edge relative">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

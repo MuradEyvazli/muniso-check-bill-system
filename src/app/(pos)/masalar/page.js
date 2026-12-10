@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
@@ -48,7 +48,7 @@ export default function MasalarPage() {
   const odemeBekleyenCount = tables.filter((t) => t.status === "odeme_bekliyor").length;
   const acikTutar = tables.reduce((sum, t) => sum + (t.openAmount || 0), 0);
 
-  async function handleTableClick(table) {
+  const handleTableClick = useCallback(async (table) => {
     if (table.status === "bos") {
       setCreating(table._id);
       try {
@@ -66,7 +66,7 @@ export default function MasalarPage() {
     } else {
       router.push(`/masalar/${table._id}`);
     }
-  }
+  }, [router]);
 
   const isAdmin = user?.role === "admin";
   const currentHall = halls.find((h) => h._id === currentHallId);
@@ -134,7 +134,7 @@ export default function MasalarPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
         {visibleTables.map((table, idx) => (
           <div key={table._id} style={{ "--i": idx }} className={`pop-in ${creating === table._id ? "opacity-50 pointer-events-none" : ""}`}>
-            <TableCard table={table} onClick={() => handleTableClick(table)} />
+            <TableCard table={table} onSelect={handleTableClick} />
           </div>
         ))}
         {visibleTables.length === 0 && (

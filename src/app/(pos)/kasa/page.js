@@ -155,11 +155,11 @@ function LiveShift({ live, elapsed, onMovement, onClose }) {
       <div className="grid lg:grid-cols-3 gap-5">
         {/* Sahne: koyu ciro bloğu */}
         <div className="theme-dark lg:col-span-2 relative overflow-hidden rounded-[28px] border-2 border-edge bg-ink-soft text-white p-6 sm:p-8 shadow-pop">
-          <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-burgundy/60 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-burgundy/60" />
           <div className="relative flex items-center justify-between mb-6">
             <div className="flex items-center gap-2 rounded-full border-2 border-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em]">
               <span className="relative flex w-2.5 h-2.5">
-                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping" />
+                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-pulseSoft" />
                 <span className="relative w-2.5 h-2.5 rounded-full bg-emerald-400" />
               </span>
               Vardiya açık

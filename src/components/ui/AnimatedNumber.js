@@ -1,35 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { animate } from "framer-motion";
 
-// Bir sayı prop'u her değiştiğinde (ör. polling ile yeni bir ödeme geldiğinde)
-// eski değerden yeniye doğru kısa bir "sayma" animasyonuyla geçiş yapar —
-// raporlardaki rakamların statik değil, canlı hissetmesini sağlar.
-export function useAnimatedNumber(value, duration = 0.6) {
-  const target = Number(value) || 0;
-  const [display, setDisplay] = useState(target);
-  const prevRef = useRef(target);
+// Sayı değişince eski değerden yeniye kısa bir sayma animasyonu yapar.
+// React state'i her karede güncellemek yerine metni doğrudan DOM'a yazar —
+// animasyon sırasında hiç yeniden render olmaz.
+export default function AnimatedNumber({ value, format }) {
+  const ref = useRef(null);
+  const prev = useRef(Number(value) || 0);
+  const fmt = useRef(format);
+  fmt.current = format;
 
   useEffect(() => {
-    const from = prevRef.current;
-    if (from === target) return;
-    const controls = animate(from, target, {
-      duration,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setDisplay(v),
-    });
-    prevRef.current = target;
+    const target = Number(value) || 0;
+    const from = prev.current;
+    const write = (v) => {
+      if (!ref.current) return;
+      const r = Math.round(v * 100) / 100;
+      ref.current.textContent = String(fmt.current ? fmt.current(r) : r);
+    };
+    if (from === target) {
+      write(target);
+      return;
+    }
+    const controls = animate(from, target, { duration: 0.6, ease: [0.16, 1, 0.3, 1], onUpdate: write });
+    prev.current = target;
     return () => controls.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target]);
+  }, [value]);
 
-  return display;
+  const initial = Math.round((Number(value) || 0) * 100) / 100;
+  return <span ref={ref}>{format ? format(initial) : initial}</span>;
 }
 
-// value: sayı. format: (roundedNumber) => string — ör. formatCurrency.
-export default function AnimatedNumber({ value, format }) {
-  const display = useAnimatedNumber(value);
-  const rounded = Math.round(display * 100) / 100;
-  return <>{format ? format(rounded) : rounded}</>;
+export function useAnimatedNumber(value) {
+  return Number(value) || 0;
 }
