@@ -18,7 +18,7 @@ async function fetchJson(url, opts) {
   return data.data;
 }
 
-const METHOD_COLORS = ["#F2B632", "#D63A1F", "#FFFCF5", "#2F7D52", "#3B6FD4"];
+const METHOD_COLORS = ["#DEB038", "#C23048", "#F0E6D6", "#2F7D52", "#3B6FD4"];
 
 function useElapsed(since) {
   const [now, setNow] = useState(Date.now());

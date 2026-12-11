@@ -478,7 +478,7 @@ function HeatMap({ insights }) {
                 {row.map((v, h) => {
                   const a = v / max;
                   return (
-                    <div key={h} onMouseEnter={() => setHover({ d, h })} className="pop-in aspect-square rounded-[5px] border border-edge/15 cursor-crosshair" style={{ "--i": (d * 24 + h) % 30, background: v > 0 ? `rgb(214 58 31 / ${0.12 + a * 0.88})` : "rgb(var(--c-ink-soft))" }} />
+                    <div key={h} onMouseEnter={() => setHover({ d, h })} className="pop-in aspect-square rounded-[5px] border border-edge/15 cursor-crosshair" style={{ "--i": (d * 24 + h) % 30, background: v > 0 ? `rgb(194 48 72 / ${0.12 + a * 0.88})` : "rgb(var(--c-ink-soft))" }} />
                   );
                 })}
               </Fragment>

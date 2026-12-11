@@ -3,7 +3,7 @@
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { formatCurrency } from "@/lib/format";
 
-const COLORS = ["#D63A1F", "#17130F", "#F2B632", "#2F7D52", "#3B6FD4", "#8B5CF6"];
+const COLORS = ["#C23048", "#DEB038", "#F0E6D6", "#2F7D52", "#3B6FD4", "#8B5CF6"];
 
 // Ödeme yöntemine göre ciro dağılımını donut grafik olarak çizer.
 // data: [{ name, value }]
@@ -29,7 +29,7 @@ export default function PaymentMethodDonut({ data }) {
             innerRadius="58%"
             outerRadius="85%"
             paddingAngle={3}
-            stroke="#FFFCF5"
+            stroke="#1F1618"
             strokeWidth={2}
           >
             {filtered.map((entry, i) => (
@@ -38,17 +38,17 @@ export default function PaymentMethodDonut({ data }) {
           </Pie>
           <Tooltip
             contentStyle={{
-              background: "#FFFCF5",
-              border: "2px solid #17130F",
+              background: "#1F1618",
+              border: "1.5px solid #DEB038",
               borderRadius: 12,
-              color: "#17130F",
+              color: "#F0E6D6",
             }}
             formatter={(value, name) => [formatCurrency(value), name]}
           />
           <Legend
             iconType="circle"
             iconSize={8}
-            formatter={(value) => <span style={{ color: "#17130F", fontSize: 12 }}>{value}</span>}
+            formatter={(value) => <span style={{ color: "#F0E6D6", fontSize: 12 }}>{value}</span>}
           />
         </PieChart>
       </ResponsiveContainer>

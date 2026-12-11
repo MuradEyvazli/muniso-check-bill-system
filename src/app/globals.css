@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   MUNISO — "Kağıt & Mürekkep" tasarım dili
+   MUNISO — "Akşam: Siyah, Bordo & Altın" tasarım dili
    Sıcak krem kağıt zemin, siyah mürekkep kenarlıklar, domates kırmızısı ve safran
    vurgular, sert (blur'suz) gölgelerle dokunsal butonlar. Koyu palet sadece
    .theme-dark kapsamında (kenar çubuğu, login, masa kartları) kullanılır.
@@ -12,41 +12,31 @@
   --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
 
-  --c-white: 23 19 15;        /* metin (mürekkep) */
-  --c-paper: 255 252 245;     /* vurgu rengi üstündeki açık metin — sabit */
-  --c-deep: 23 19 15;         /* vurgu rengi üstündeki koyu metin — sabit */
-  --c-ink: 242 236 223;       /* sayfa zemini */
-  --c-ink-soft: 232 224 206;  /* içe gömülü yüzeyler */
-  --c-ink-card: 255 252 245;  /* kartlar */
-  --c-ink-border: 200 188 162;
-  --c-edge: 23 19 15;         /* sert kenarlık / gölge rengi */
-  --c-burgundy: 214 58 31;    /* domates kırmızısı (birincil) */
-  --c-burgundy-light: 232 84 55;
-  --c-burgundy-dark: 168 40 20;
-  --c-gold: 160 100 6;        /* metin olarak okunur amber */
-  --c-gold-light: 242 182 50; /* safran dolgu */
-  --c-gold-dark: 120 74 4;
-  --red-text: #b42318;
-  --green-text: #0b6b3a;
-  --blue-text: #1d4ed8;
+  /* AKŞAM paleti: siyah zemin, bordo vurgu, altın ışıltı */
+  --c-white: 240 230 214;     /* metin (sıcak fildişi) */
+  --c-paper: 244 232 205;     /* vurgu rengi üstündeki açık metin — sabit */
+  --c-deep: 16 11 11;         /* vurgu rengi üstündeki koyu metin — sabit */
+  --c-ink: 12 9 9;            /* sayfa zemini */
+  --c-ink-soft: 22 16 17;     /* içe gömülü yüzeyler */
+  --c-ink-card: 31 22 24;     /* kartlar */
+  --c-ink-border: 66 44 44;
+  --c-edge: 98 24 36;         /* sert kenarlık / gölge: koyu bordo */
+  --c-burgundy: 148 31 47;    /* bordo (birincil) */
+  --c-burgundy-light: 182 48 66;
+  --c-burgundy-dark: 100 20 32;
+  --c-gold: 214 172 62;       /* altın metin */
+  --c-gold-light: 222 176 56; /* altın dolgu */
+  --c-gold-dark: 160 120 30;
+  --red-text: #f08a94;
+  --green-text: #6ee7b7;
+  --blue-text: #7db4ff;
 }
 
 .theme-dark {
-  --c-white: 255 255 255;
-  --c-ink: 14 11 12;
-  --c-ink-soft: 22 18 19;
-  --c-ink-card: 29 23 25;
-  --c-ink-border: 43 35 37;
-  --c-edge: 0 0 0;
-  --c-burgundy: 123 30 43;
-  --c-burgundy-light: 156 44 59;
-  --c-burgundy-dark: 90 21 32;
-  --c-gold: 201 162 39;
-  --c-gold-light: 242 182 50;
-  --c-gold-dark: 156 125 27;
-  --red-text: #fca5a5;
-  --green-text: #6ee7b7;
-  --blue-text: #60a5fa;
+  --c-ink: 8 6 7;
+  --c-ink-soft: 17 12 13;
+  --c-ink-card: 26 18 20;
+  --c-edge: 84 20 30;
   color: rgb(var(--c-white));
 }
 
@@ -56,8 +46,9 @@ html, body {
 
 body {
   background-color: rgb(var(--c-ink));
-  background-image: radial-gradient(rgb(var(--c-edge) / 0.09) 1px, transparent 1.2px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgb(var(--c-edge) / 0.35) 1px, transparent 1.2px), radial-gradient(ellipse at 85% -10%, rgb(var(--c-burgundy) / 0.22), transparent 55%);
+  background-attachment: fixed;
+  background-size: 22px 22px, 100% 100%;
   color: rgb(var(--c-white));
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
@@ -81,7 +72,7 @@ input, textarea {
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--c-edge) / 0.25);
+  background: rgb(var(--c-gold) / 0.35);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -116,7 +107,7 @@ input, textarea {
   .btn-ghost { @apply btn bg-ink-card text-white; }
   .card {
     @apply bg-ink-card;
-    border: 1.5px solid rgb(var(--c-edge));
+    border: 1.5px solid rgb(var(--c-gold) / 0.28);
     border-radius: 22px;
     box-shadow: 0 5px 0 0 rgb(var(--c-edge));
   }
@@ -130,8 +121,8 @@ input, textarea {
     border: 1.5px solid rgb(var(--c-edge) / 0.3);
   }
   .input-field:focus {
-    border-color: rgb(var(--c-edge));
-    box-shadow: 0 0 0 4px rgb(var(--c-gold-light) / 0.55);
+    border-color: rgb(var(--c-gold));
+    box-shadow: 0 0 0 3px rgb(var(--c-gold-light) / 0.35);
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold;
