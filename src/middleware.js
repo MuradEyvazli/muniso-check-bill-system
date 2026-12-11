@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 const ACCESS_COOKIE = "muniso_access";
-const PUBLIC_PATHS = ["/login", "/robots.txt", "/sw.js"];
+const PUBLIC_PATHS = ["/login", "/robots.txt"];
 
 // Güvenlik: kod içinde sabit bir varsayılan JWT anahtarı kullanılmaz (bkz. lib/auth/jwt.js
 // için aynı gerekçe) — .env'de tanımlı değilse tüm istekler net bir hatayla reddedilir.

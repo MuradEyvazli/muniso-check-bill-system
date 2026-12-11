@@ -37,7 +37,7 @@ export default function TicketPanel({ ticket, onItemClick }) {
         {ticket.items.map((item) => (
           <button
             key={item._id}
-            onClick={() => !item._pending && onItemClick(item)}
+            onClick={() => onItemClick(item)}
             className={`text-left rounded-xl2 border px-3 py-2 transition-colors ${
               item.isVoided
                 ? "border-red-500/30 bg-red-500/5 opacity-60"
@@ -59,14 +59,11 @@ export default function TicketPanel({ ticket, onItemClick }) {
             )}
             {item.note && <div className="text-gold/70 text-xs mt-0.5 italic">&ldquo;{item.note}&rdquo;</div>}
             <div className="flex items-center gap-2 mt-1">
-              {item._pending && (
-                <span className="badge bg-gold/20 text-gold text-[10px]">Bekliyor · çevrimdışı</span>
-              )}
               {item.isComp && <span className="badge bg-gold/20 text-gold text-[10px]">İKRAM</span>}
               {item.isVoided && (
                 <span className="badge bg-red-500/20 text-red-300 text-[10px]">{item.voidReason}</span>
               )}
-              {!item.isVoided && !item._pending && (
+              {!item.isVoided && (
                 <span className="badge bg-white/10 text-white/50 text-[10px]">
                   {KDS_STATUS_LABELS[item.kdsStatus]}
                 </span>

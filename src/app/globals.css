@@ -2,42 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ==========================================================================
-   MUNISO — "Akşam: Siyah, Bordo & Altın" tasarım dili
-   Sıcak krem kağıt zemin, siyah mürekkep kenarlıklar, domates kırmızısı ve safran
-   vurgular, sert (blur'suz) gölgelerle dokunsal butonlar. Koyu palet sadece
-   .theme-dark kapsamında (kenar çubuğu, login, masa kartları) kullanılır.
-   ========================================================================== */
 :root {
+  /* Font dosyaları layout.js'de @fontsource paketleriyle yükleniyor. */
   --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
-
-  /* AKŞAM paleti: siyah zemin, bordo vurgu, altın ışıltı */
-  --c-white: 240 230 214;     /* metin (sıcak fildişi) */
-  --c-paper: 244 232 205;     /* vurgu rengi üstündeki açık metin — sabit */
-  --c-deep: 16 11 11;         /* vurgu rengi üstündeki koyu metin — sabit */
-  --c-ink: 12 9 9;            /* sayfa zemini */
-  --c-ink-soft: 22 16 17;     /* içe gömülü yüzeyler */
-  --c-ink-card: 31 22 24;     /* kartlar */
-  --c-ink-border: 66 44 44;
-  --c-edge: 98 24 36;         /* sert kenarlık / gölge: koyu bordo */
-  --c-burgundy: 148 31 47;    /* bordo (birincil) */
-  --c-burgundy-light: 182 48 66;
-  --c-burgundy-dark: 100 20 32;
-  --c-gold: 214 172 62;       /* altın metin */
-  --c-gold-light: 222 176 56; /* altın dolgu */
-  --c-gold-dark: 160 120 30;
-  --red-text: #f08a94;
-  --green-text: #6ee7b7;
-  --blue-text: #7db4ff;
-}
-
-.theme-dark {
-  --c-ink: 8 6 7;
-  --c-ink-soft: 17 12 13;
-  --c-ink-card: 26 18 20;
-  --c-edge: 84 20 30;
-  color: rgb(var(--c-white));
+  --font-display: "Fraunces", Georgia, serif;
 }
 
 html, body {
@@ -45,18 +13,14 @@ html, body {
 }
 
 body {
-  background-color: rgb(var(--c-ink));
-  background-image: radial-gradient(rgb(var(--c-edge) / 0.35) 1px, transparent 1.2px), radial-gradient(ellipse at 85% -10%, rgb(var(--c-burgundy) / 0.22), transparent 55%);
+  background-color: #0E0B0C;
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, rgba(123, 30, 43, 0.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(201, 162, 39, 0.08), transparent 55%);
   background-attachment: fixed;
-  background-size: 22px 22px, 100% 100%;
-  color: rgb(var(--c-white));
+  color: #F4EDE4;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
-}
-
-::selection {
-  background: rgb(var(--c-gold-light));
-  color: rgb(var(--c-deep));
 }
 
 * {
@@ -69,13 +33,16 @@ input, textarea {
   user-select: text;
 }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #161213;
+}
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--c-gold) / 0.35);
+  background: #2B2325;
   border-radius: 8px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
 }
 
 .tap-target {
@@ -83,96 +50,37 @@ input, textarea {
   min-width: 48px;
 }
 
-/* Okunabilirlik: açık temada pastel metin tonları koyulaştırılır. */
-.text-red-300, .text-red-400, .text-red-200 { color: var(--red-text); }
-.\!text-red-300 { color: var(--red-text) !important; }
-.text-emerald-300, .text-emerald-400 { color: var(--green-text); }
-.text-blue-400 { color: var(--blue-text); }
-
 @layer components {
   .btn {
-    @apply tap-target inline-flex items-center justify-center gap-2 px-5 py-3 font-bold tracking-tight
-      disabled:opacity-40 disabled:pointer-events-none;
-    border-radius: 14px;
-    border: 2px solid rgb(var(--c-edge));
-    box-shadow: 0 4px 0 0 rgb(var(--c-edge));
-    transform: translateY(0);
-    transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 0.15s;
+    @apply tap-target inline-flex items-center justify-center gap-2 rounded-xl2 px-4 py-3 font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none;
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 0 rgb(var(--c-edge)); }
-  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 0 rgb(var(--c-edge)); }
-  .btn-primary { @apply btn bg-burgundy text-paper; }
-  .btn-gold { @apply btn bg-gold-light text-deep; }
-  .btn-ghost { @apply btn bg-ink-card text-white; }
+  .btn-primary {
+    @apply btn bg-burgundy text-white shadow-glow hover:bg-burgundy-light hover:-translate-y-0.5;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-ink shadow-[0_6px_20px_rgba(201,162,39,0.25)] hover:bg-gold-light hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply btn bg-ink-card text-white border border-ink-border hover:border-gold/50 hover:bg-ink-card/70;
+  }
   .card {
-    @apply bg-ink-card;
-    border: 1.5px solid rgb(var(--c-gold) / 0.28);
-    border-radius: 22px;
-    box-shadow: 0 5px 0 0 rgb(var(--c-edge));
+    @apply bg-ink-card border border-ink-border rounded-xl2 shadow-card;
   }
-  .card .card { box-shadow: none; border-width: 1px; border-color: rgb(var(--c-edge) / 0.35); }
   .card-hover {
-    @apply transition-all duration-200 hover:-translate-y-1;
+    @apply transition-all duration-200 hover:border-gold/40 hover:-translate-y-0.5 hover:shadow-glow;
   }
   .input-field {
-    @apply tap-target w-full bg-ink-soft px-4 py-3 text-white placeholder-white/35 outline-none transition-all;
-    border-radius: 14px;
-    border: 1.5px solid rgb(var(--c-edge) / 0.3);
-  }
-  .input-field:focus {
-    border-color: rgb(var(--c-gold));
-    box-shadow: 0 0 0 3px rgb(var(--c-gold-light) / 0.35);
+    @apply tap-target w-full rounded-xl2 bg-ink-soft border border-ink-border px-4 py-3 text-white placeholder-white/30 outline-none focus:border-gold/60 transition-colors;
   }
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
   }
   .section-label {
-    @apply text-white/40 text-[10px] font-bold uppercase tracking-[0.2em];
+    @apply text-white/30 text-[10px] font-bold uppercase tracking-[0.18em];
   }
   .font-display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    font-style: normal;
+    font-family: var(--font-display), Georgia, serif;
   }
-  .font-display.italic { font-style: normal; }
-}
-
-/* ---- Hareket ---- */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px) scale(0.985); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes popIn {
-  0% { opacity: 0; transform: scale(0.8) rotate(-2deg); }
-  70% { transform: scale(1.04) rotate(0.5deg); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-@keyframes wobble {
-  0%, 100% { transform: rotate(-1.2deg); }
-  50% { transform: rotate(1.2deg); }
-}
-
-.rise { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
-.pop-in { animation: popIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
-
-/* Sayfa içeriği: her sayfanın üst düzey blokları sırayla yukarı süzülür. */
-.page-stagger > div > * { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.page-stagger > div > *:nth-child(2) { animation-delay: 60ms; }
-.page-stagger > div > *:nth-child(3) { animation-delay: 120ms; }
-.page-stagger > div > *:nth-child(4) { animation-delay: 180ms; }
-.page-stagger > div > *:nth-child(5) { animation-delay: 240ms; }
-.page-stagger > div > *:nth-child(6) { animation-delay: 300ms; }
-.page-stagger > div > *:nth-child(n + 7) { animation-delay: 360ms; }
-
-.marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 /* ---- Login: cinematic duotone atmosfer ---- */

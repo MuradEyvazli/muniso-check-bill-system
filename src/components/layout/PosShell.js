@@ -3,17 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UtensilsCrossed, Wallet, BarChart3, Menu, X } from "lucide-react";
+import { UtensilsCrossed, Wallet, Users, BarChart3, Menu, X } from "lucide-react";
 import Sidebar, { NAV_ITEMS, initials } from "./Sidebar";
 import Topbar from "./Topbar";
-import CommandPalette from "./CommandPalette";
-import OfflineManager from "./OfflineManager";
 import { ROLE_LABELS } from "@/lib/constants";
 
 const TITLES = [
   { prefix: "/masalar", title: "Masalar" },
   { prefix: "/kasa", title: "Kasa" },
   { prefix: "/menu-yonetimi", title: "Menü Yönetimi" },
+  { prefix: "/musteriler", title: "Müşteriler" },
   { prefix: "/raporlar", title: "Raporlar" },
   { prefix: "/ayarlar", title: "Ayarlar" },
 ];
@@ -69,15 +68,13 @@ export default function PosShell({ user, children }) {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen bg-ink">
       <Sidebar user={user} />
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar user={user} title={title} />
-        <main className="flex-1 min-w-0 p-4 sm:p-6 pb-20 sm:pb-6 page-stagger">{children}</main>
+        <main className="flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6 pb-20 sm:pb-6">{children}</main>
         <MobileNav user={user} pathname={pathname} onMoreClick={() => setMenuOpen(true)} />
       </div>
-      <CommandPalette user={user} />
-      <OfflineManager />
       <MobileMenuSheet open={menuOpen} onClose={() => setMenuOpen(false)} user={user} pathname={pathname} />
     </div>
   );
@@ -87,15 +84,16 @@ function MobileNav({ user, pathname, onMoreClick }) {
   const items = [
     { href: "/masalar", label: "Masalar", icon: UtensilsCrossed, roles: ["admin", "kasiyer", "garson", "mutfak"] },
     { href: "/kasa", label: "Kasa", icon: Wallet, roles: ["admin", "kasiyer"] },
+    { href: "/musteriler", label: "Müşteri", icon: Users, roles: ["admin", "kasiyer", "garson"] },
     { href: "/raporlar", label: "Raporlar", icon: BarChart3, roles: ["admin"] },
   ].filter((item) => item.roles.includes(user?.role));
   return (
-    <nav className="theme-dark sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-ink-soft border-t-2 border-edge flex">
+    <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-ink-soft/95 backdrop-blur border-t border-ink-border flex">
       {items.map((item) => {
         const active = pathname.startsWith(item.href);
         const Icon = item.icon;
         return (
-          <Link
+          <a
             key={item.href}
             href={item.href}
             className={`tap-target flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium transition-colors ${
@@ -104,7 +102,7 @@ function MobileNav({ user, pathname, onMoreClick }) {
           >
             <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
             {item.label}
-          </Link>
+          </a>
         );
       })}
       <button
@@ -132,15 +130,15 @@ function MobileMenuSheet({ open, onClose, user, pathname }) {
         open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
-      <div className="absolute inset-0 bg-black/65" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`theme-dark absolute bottom-0 left-0 right-0 bg-ink-soft border-t-2 border-edge rounded-t-3xl max-h-[80vh] overflow-y-auto transition-transform duration-300 ${
+        className={`absolute bottom-0 left-0 right-0 bg-ink-soft border-t border-ink-border rounded-t-2xl max-h-[80vh] overflow-y-auto transition-transform duration-300 ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-ink-border/70">
           <div>
-            <div className="font-display text-white font-medium text-lg leading-none">
+            <div className="font-display italic text-white font-medium text-lg leading-none">
               Yegane Pilav
             </div>
             <div className="text-gold/50 text-[10px] leading-none mt-2 tracking-[0.18em] uppercase">
@@ -163,7 +161,7 @@ function MobileMenuSheet({ open, onClose, user, pathname }) {
         </div>
 
         <div className="px-5 py-4 border-t border-ink-border/70 flex items-center gap-3">
-          <div className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center text-deep font-bold text-xs">
+          <div className="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center text-ink font-bold text-xs">
             {initials(user?.name)}
           </div>
           <div className="min-w-0">

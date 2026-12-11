@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid, Store, Users } from "lucide-react";
+import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import Badge from "@/components/ui/Badge";
@@ -19,65 +18,45 @@ async function fetchJson(url, opts) {
 }
 
 const TABS = [
-  { key: "users", label: "Kullanıcılar", hint: "Personel, roller, PIN", icon: Users },
-  { key: "tables", label: "Masalar", hint: "Salon ve masa düzeni", icon: LayoutGrid },
-  { key: "restaurant", label: "Restoran & Saatler", hint: "Şube, çalışma saatleri, gün sınırı", icon: Store },
+  { key: "users", label: "Kullanıcılar" },
+  { key: "tables", label: "Masalar" },
+  { key: "restaurant", label: "Restoran / Şube" },
 ];
 
 export default function AyarlarPage() {
   const [tab, setTab] = useState("users");
 
   return (
-    <div className="flex flex-col gap-6 max-w-6xl">
-      <PageHeader eyebrow="Yönetim" title="Ayarlar" subtitle="Restoranını sana göre ayarla." />
+    <div className="flex flex-col gap-5 max-w-3xl">
+      <PageHeader eyebrow="Yönetim" title="Ayarlar" />
 
-      <div className="grid lg:grid-cols-[250px_minmax(0,1fr)] gap-6 items-start">
-        <nav className="flex lg:flex-col gap-2 overflow-x-auto lg:sticky lg:top-24">
-          {TABS.map((t) => {
-            const active = tab === t.key;
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={`relative shrink-0 text-left rounded-2xl border-2 border-edge px-4 py-3 flex items-center gap-3 transition-colors ${
-                  active ? "text-deep" : "bg-ink-card hover:bg-gold-light/40"
-                }`}
-              >
-                {active && (
-                  <motion.div
-                    layoutId="ayarlar-nav"
-                    className="absolute inset-0 rounded-[14px] bg-gold-light shadow-glow"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <span className="relative w-9 h-9 rounded-xl border-2 border-edge bg-paper text-deep flex items-center justify-center shrink-0">
-                  <Icon size={17} />
-                </span>
-                <span className="relative min-w-0">
-                  <span className="block font-bold text-sm leading-tight">{t.label}</span>
-                  <span className="hidden lg:block text-[11px] font-semibold opacity-60 leading-tight mt-0.5">{t.hint}</span>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, x: 18 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
-            transition={{ duration: 0.2 }}
-            className="min-w-0"
-          >
-            {tab === "users" && <UsersTab />}
-            {tab === "tables" && <TablesTab />}
-            {tab === "restaurant" && <RestaurantTab />}
-          </motion.div>
-        </AnimatePresence>
+      <div className="flex gap-2">
+        {TABS.map((t) => {
+          const active = tab === t.key;
+          return (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={`tap-target relative rounded-xl2 px-5 text-sm font-semibold border transition-colors ${
+                active ? "border-burgundy text-white" : "border-ink-border text-white/60 bg-ink-card"
+              }`}
+            >
+              {active && (
+                <motion.div
+                  layoutId="ayarlar-tab-pill"
+                  className="absolute inset-0 rounded-xl2 bg-burgundy -z-10"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              {t.label}
+            </button>
+          );
+        })}
       </div>
+
+      {tab === "users" && <UsersTab />}
+      {tab === "tables" && <TablesTab />}
+      {tab === "restaurant" && <RestaurantTab />}
     </div>
   );
 }
@@ -461,40 +440,6 @@ function suggestCutoffHour(hours) {
   return Math.min(12, latestNightClose + 2);
 }
 
-function settingsKey(restaurant, branch) {
-  return JSON.stringify([
-    restaurant?.name,
-    branch?.name,
-    branch?.address || "",
-    branch?.phone || "",
-    branch?.operatingHours,
-    branch?.businessDayCutoffHour,
-  ]);
-}
-
-function HourBar({ hour }) {
-  const toH = (t) => {
-    const [h, m] = String(t || "0:0").split(":").map(Number);
-    return (h || 0) + (m || 0) / 60;
-  };
-  const o = toH(hour.openTime);
-  const c = toH(hour.closeTime);
-  const segs = !hour.isOpen ? [] : c > o ? [[o, c]] : [[o, 24], [0, c]];
-  return (
-    <div className="basis-full relative h-2.5 rounded-full border border-edge/30 bg-ink-card overflow-hidden">
-      {segs.map(([a, b], i) => (
-        <motion.div
-          key={i}
-          layout
-          className="absolute top-0 bottom-0 bg-burgundy"
-          style={{ left: `${(a / 24) * 100}%`, width: `${((b - a) / 24) * 100}%` }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function RestaurantTab() {
   const [restaurant, setRestaurant] = useState(null);
   const [branch, setBranch] = useState(null);
@@ -504,7 +449,6 @@ function RestaurantTab() {
   const [ticketResetOpen, setTicketResetOpen] = useState(false);
   const [counterValue, setCounterValue] = useState(null);
   const [occupiedCount, setOccupiedCount] = useState(null);
-  const [snapshot, setSnapshot] = useState(null);
 
   const reloadCounterInfo = useCallback(async () => {
     const [counterData, tablesData] = await Promise.all([
@@ -517,7 +461,8 @@ function RestaurantTab() {
 
   useEffect(() => {
     fetchJson("/api/settings").then((d) => {
-      const normalized = {
+      setRestaurant(d.restaurant);
+      setBranch({
         ...d.branch,
         operatingHours:
           Array.isArray(d.branch.operatingHours) && d.branch.operatingHours.length === 7
@@ -525,10 +470,7 @@ function RestaurantTab() {
             : DEFAULT_OPERATING_HOURS,
         businessDayCutoffHour:
           typeof d.branch.businessDayCutoffHour === "number" ? d.branch.businessDayCutoffHour : 5,
-      };
-      setRestaurant(d.restaurant);
-      setBranch(normalized);
-      setSnapshot(settingsKey(d.restaurant, normalized));
+      });
     });
     reloadCounterInfo();
   }, [reloadCounterInfo]);
@@ -564,15 +506,12 @@ function RestaurantTab() {
         }),
       });
       setSaved(true);
-      setSnapshot(settingsKey(restaurant, branch));
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
-
-  const dirty = snapshot !== null && restaurant && branch && settingsKey(restaurant, branch) !== snapshot;
 
   if (!restaurant || !branch) {
     return (
@@ -587,7 +526,7 @@ function RestaurantTab() {
   }
 
   return (
-    <div className="card p-5 sm:p-6 flex flex-col gap-3">
+    <div className="card p-5 flex flex-col gap-3 max-w-2xl">
       {error && <div className="text-red-300 text-sm">{error}</div>}
       {saved && <div className="text-emerald-300 text-sm">Kaydedildi.</div>}
 
@@ -634,7 +573,7 @@ function RestaurantTab() {
           {branch.operatingHours.map((h) => (
             <div
               key={h.day}
-              className={`flex flex-wrap items-center gap-2.5 rounded-xl2 border border-edge/25 px-3 py-2 ${
+              className={`flex items-center gap-2.5 rounded-xl2 border border-ink-border px-3 py-2 ${
                 h.isOpen ? "bg-ink-soft" : "bg-ink-soft/40 opacity-60"
               }`}
             >
@@ -662,7 +601,6 @@ function RestaurantTab() {
                 disabled={!h.isOpen}
                 onChange={(e) => updateHour(h.day, { closeTime: e.target.value })}
               />
-              <HourBar hour={h} />
             </div>
           ))}
         </div>
@@ -696,22 +634,9 @@ function RestaurantTab() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {dirty && (
-          <motion.div
-            initial={{ y: 80, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 80, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="theme-dark sticky bottom-4 z-20 flex items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-ink-soft text-white px-4 py-3 shadow-pop"
-          >
-            <span className="text-sm font-bold">Kaydedilmemiş değişiklikler var</span>
-            <Button variant="gold" className="!py-2" disabled={loading} onClick={submit}>
-              {loading ? "Kaydediliyor…" : "Kaydet"}
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Button variant="gold" disabled={loading} onClick={submit}>
+        {loading ? "Kaydediliyor…" : "Kaydet"}
+      </Button>
 
       <div className="border-t border-red-900/30 mt-2 pt-4">
         <h3 className="text-red-300 font-bold text-sm mb-1.5">Tehlikeli Bölge</h3>

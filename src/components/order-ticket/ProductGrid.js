@@ -35,15 +35,16 @@ export default function ProductGrid({ categories, products, orderType, onSelect 
               <button
                 key={product._id}
                 onClick={() => onSelect(product)}
-                className="tap-target shrink-0 relative flex items-center gap-2.5 rounded-xl2 border-2 border-edge bg-gold-light text-deep px-4 pr-5 overflow-hidden shadow-glow hover:-translate-y-0.5 active:translate-y-0.5 transition-transform"
+                className="tap-target shrink-0 relative flex items-center gap-2.5 rounded-xl2 border border-gold/30 bg-gradient-to-r from-burgundy/40 via-burgundy-dark/30 to-transparent px-4 pr-5 overflow-hidden hover:border-gold/60 transition-colors"
               >
-                                <span className="badge bg-gold-light text-deep text-[9px] font-bold relative z-10 shrink-0">
+                <span className="absolute inset-0 bg-gradient-to-r from-gold/10 to-transparent pointer-events-none" />
+                <span className="badge bg-gold text-ink text-[9px] font-bold relative z-10 shrink-0">
                   {product.badge}
                 </span>
-                <span className="text-deep text-xs font-extrabold relative z-10 whitespace-nowrap">
+                <span className="text-white text-xs font-semibold relative z-10 whitespace-nowrap">
                   {product.name}
                 </span>
-                <span className="text-deep/70 text-xs font-extrabold relative z-10 whitespace-nowrap">
+                <span className="text-gold text-xs font-bold relative z-10 whitespace-nowrap">
                   {CURRENCY_SYMBOL}
                   {price.toFixed(0)}
                 </span>
@@ -62,8 +63,8 @@ export default function ProductGrid({ categories, products, orderType, onSelect 
               onClick={() => setActiveCategory(cat._id)}
               className={`tap-target shrink-0 relative rounded-xl2 px-5 text-sm font-semibold border transition-all duration-200 ${
                 catActive
-                  ? "bg-gradient-to-b from-burgundy-light to-burgundy border-burgundy text-paper shadow-glow -translate-y-0.5"
-                  : "bg-ink-card border-edge/30 text-white/70 hover:border-edge hover:text-white"
+                  ? "bg-gradient-to-b from-burgundy-light to-burgundy border-burgundy text-white shadow-glow -translate-y-0.5"
+                  : "bg-ink-card border-ink-border text-white/55 hover:border-gold/30 hover:text-white"
               }`}
             >
               {cat.name}
@@ -94,11 +95,12 @@ export default function ProductGrid({ categories, products, orderType, onSelect 
               key={product._id}
               disabled={outOfStock}
               onClick={() => onSelect(product)}
-              className="tap-target group relative flex flex-col justify-between rounded-2xl border-2 border-edge bg-ink-card p-3.5 h-40 text-left overflow-hidden shadow-glow hover:-translate-y-1 hover:shadow-[0_6px_0_0_rgb(var(--c-edge))] hover:bg-gold-light/40 active:translate-y-1 active:shadow-none transition-all duration-150 disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:bg-ink-card"
+              className="tap-target group relative flex flex-col justify-between rounded-xl2 border border-ink-border bg-gradient-to-b from-ink-card to-ink-card/80 p-3.5 h-40 text-left overflow-hidden hover:border-gold/50 hover:shadow-glow hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 disabled:opacity-35 disabled:hover:border-ink-border disabled:hover:translate-y-0"
             >
-                            <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1 z-10">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-gold/0 via-gold/60 to-gold/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1 z-10">
                 {hasDiscount && (
-                  <span className="badge bg-burgundy text-paper text-[10px]">İndirim</span>
+                  <span className="badge bg-burgundy text-white text-[10px]">İndirim</span>
                 )}
                 {product.badge && (
                   <span className="badge bg-gold/20 text-gold text-[10px]">{product.badge}</span>
@@ -135,7 +137,7 @@ export default function ProductGrid({ categories, products, orderType, onSelect 
                           {product.compareAtPrice.toFixed(0)}
                         </span>
                       )}
-                      <span className="text-burgundy font-display text-xl">
+                      <span className="text-gold font-bold text-base tracking-tight">
                         {CURRENCY_SYMBOL}
                         {price.toFixed(0)}
                       </span>

@@ -138,7 +138,7 @@ export default function ItemEditModal({ open, onClose, item, role, onSave, onDel
                         onClick={() => setDiscountType(opt.key)}
                         className={`tap-target flex-1 rounded-xl2 text-sm border ${
                           discountType === opt.key
-                            ? "bg-gold-light text-deep border-gold"
+                            ? "bg-gold text-ink border-gold"
                             : "bg-ink-soft border-ink-border text-white/60"
                         }`}
                       >

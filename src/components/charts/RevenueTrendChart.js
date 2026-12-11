@@ -20,21 +20,21 @@ export default function RevenueTrendChart({ data }) {
         <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="revenueGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#C23048" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#C23048" stopOpacity={0} />
+              <stop offset="0%" stopColor="#C9A227" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#C9A227" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#3A2A2C" vertical={false} />
+          <CartesianGrid stroke="#2B2325" vertical={false} />
           <XAxis
             dataKey="label"
-            stroke="#A89880"
-            tick={{ fill: "#A89880", fontSize: 11 }}
-            axisLine={{ stroke: "#3A2A2C" }}
+            stroke="#7A7275"
+            tick={{ fill: "#7A7275", fontSize: 11 }}
+            axisLine={{ stroke: "#2B2325" }}
             tickLine={false}
           />
           <YAxis
-            stroke="#A89880"
-            tick={{ fill: "#A89880", fontSize: 11 }}
+            stroke="#7A7275"
+            tick={{ fill: "#7A7275", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}b` : v)}
@@ -42,21 +42,21 @@ export default function RevenueTrendChart({ data }) {
           />
           <Tooltip
             contentStyle={{
-              background: "#1F1618",
-              border: "1.5px solid #DEB038",
+              background: "#1D1719",
+              border: "1px solid #2B2325",
               borderRadius: 12,
-              color: "#F0E6D6",
+              color: "#F4EDE4",
             }}
-            labelStyle={{ color: "#C23048", fontWeight: 600, marginBottom: 4 }}
+            labelStyle={{ color: "#C9A227", fontWeight: 600, marginBottom: 4 }}
             formatter={(value) => [formatCurrency(value), "Ciro"]}
           />
           <Area
             type="monotone"
             dataKey="total"
-            stroke="#C23048"
+            stroke="#C9A227"
             strokeWidth={2.5}
             fill="url(#revenueGold)"
-            dot={{ r: 3, fill: "#C23048", strokeWidth: 0 }}
+            dot={{ r: 3, fill: "#C9A227", strokeWidth: 0 }}
             activeDot={{ r: 5 }}
           />
         </AreaChart>
